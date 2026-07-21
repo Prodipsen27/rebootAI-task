@@ -121,7 +121,7 @@ const toggleStatus = asyncHandler(async (req, res) => {
   const job = await Job.findById(req.params.id);
   if (!job) throw new ApiError(404, "Job not found", "JOB_NOT_FOUND");
 
-  if (req.body.status !== undefined) {
+  if (req.body && req.body.status !== undefined) {
     job.status = req.body.status === true || req.body.status === "true";
   } else {
     job.status = !job.status;

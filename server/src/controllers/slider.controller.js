@@ -49,7 +49,7 @@ const toggleStatus = asyncHandler(async (req, res) => {
   if (!slider) throw new ApiError(404, "Slider not found", "SLIDER_NOT_FOUND");
 
   // Accept explicit value or flip current
-  if (req.body.status !== undefined) {
+  if (req.body && req.body.status !== undefined) {
     slider.status = req.body.status === true || req.body.status === "true";
   } else {
     slider.status = !slider.status;
