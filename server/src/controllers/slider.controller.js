@@ -67,7 +67,7 @@ const updateSlider = asyncHandler(async (req, res) => {
   if (req.body.name !== undefined) slider.name = req.body.name;
 
   if (req.file) {
-    deleteFile(slider.image); // remove old file from disk
+    await deleteFile(slider.image); // remove old file from disk
     slider.image = req.file.path;
   }
 
@@ -80,7 +80,7 @@ const deleteSlider = asyncHandler(async (req, res) => {
   const slider = await Slider.findById(req.params.id);
   if (!slider) throw new ApiError(404, "Slider not found", "SLIDER_NOT_FOUND");
 
-  deleteFile(slider.image);
+  await deleteFile(slider.image);
   await slider.deleteOne();
 
   new ApiResponse(200, "Slider deleted successfully").send(res);
@@ -94,7 +94,7 @@ const bulkDelete = asyncHandler(async (req, res) => {
   }
 
   const result = await Slider.find({ _id: { $in: ids } });
-  result.forEach((s) => deleteFile(s.image));
+  await Promise.all(result.map((s) => deleteFile(s.image)));
   const del = await Slider.deleteMany({ _id: { $in: ids } });
 
   new ApiResponse(200, "Sliders deleted successfully", {

@@ -2,31 +2,21 @@
  * api.ts — Token-aware API client for the jobhunt backend.
  *
  * Base URL is proxied by Vite dev server (/api/v1 → localhost:5000/api/v1).
- * All protected routes attach the JWT from localStorage automatically.
+ * All protected routes attach the JWT from HttpOnly cookies automatically.
  */
 
 const BASE = import.meta.env.VITE_API_BASE || '/api/v1';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Core fetch wrapper
-// ─────────────────────────────────────────────────────────────────────────────
-
-function getToken(): string | null {
-  return localStorage.getItem('jh_token');
-}
-
 async function apiFetch<T = unknown>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = getToken();
   const headers: HeadersInit = {
     ...(options.headers as Record<string, string>),
   };
 
-  if (token) {
-    (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
-  }
+  options.credentials = 'include';
 
   // Do NOT set Content-Type for FormData — browser sets multipart boundary automatically.
   if (!(options.body instanceof FormData)) {

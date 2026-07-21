@@ -6,7 +6,6 @@ const Job = require("../models/Job.model");
 const paginate = require("../utils/paginate");
 const { deleteFile } = require("../middlewares/upload.middleware");
 
-// Parse a comma/space-separated skills input into a clean array.
 function parseSkills(input) {
   if (Array.isArray(input)) {
     return input.map((s) => String(s).trim()).filter(Boolean);
@@ -20,7 +19,7 @@ function parseSkills(input) {
   return [];
 }
 
-// POST /api/v1/jobs  (multipart: Add Job Details form)
+// POST /api/v1/jobs 
 const createJob = asyncHandler(async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -108,7 +107,7 @@ const updateJob = asyncHandler(async (req, res) => {
   if (req.body.skills !== undefined) job.skills = parseSkills(req.body.skills);
 
   if (req.file) {
-    deleteFile(job.image);
+    await deleteFile(job.image);
     job.image = req.file.path;
   }
 
@@ -136,7 +135,7 @@ const deleteJob = asyncHandler(async (req, res) => {
   const job = await Job.findById(req.params.id);
   if (!job) throw new ApiError(404, "Job not found", "JOB_NOT_FOUND");
 
-  deleteFile(job.image);
+  await deleteFile(job.image);
   await job.deleteOne();
 
   new ApiResponse(200, "Job deleted successfully").send(res);
@@ -150,7 +149,7 @@ const bulkDelete = asyncHandler(async (req, res) => {
   }
 
   const result = await Job.find({ _id: { $in: ids } });
-  result.forEach((j) => deleteFile(j.image));
+  await Promise.all(result.map((j) => deleteFile(j.image)));
   const del = await Job.deleteMany({ _id: { $in: ids } });
 
   new ApiResponse(200, "Jobs deleted successfully", {

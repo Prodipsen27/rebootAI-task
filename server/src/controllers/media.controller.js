@@ -47,7 +47,7 @@ const replaceImage = asyncHandler(async (req, res) => {
 
   if (req.body.name !== undefined) image.name = req.body.name;
   if (req.file) {
-    deleteFile(image.image);
+    await deleteFile(image.image);
     image.image = req.file.path;
   }
   await image.save();
@@ -60,7 +60,7 @@ const deleteImage = asyncHandler(async (req, res) => {
   const image = await GalleryImage.findById(req.params.id);
   if (!image) throw new ApiError(404, "Image not found", "IMAGE_NOT_FOUND");
 
-  deleteFile(image.image);
+  await deleteFile(image.image);
   await image.deleteOne();
 
   new ApiResponse(200, "Image deleted successfully").send(res);
@@ -74,7 +74,7 @@ const bulkDeleteImages = asyncHandler(async (req, res) => {
   }
 
   const result = await GalleryImage.find({ _id: { $in: ids } });
-  result.forEach((i) => deleteFile(i.image));
+  await Promise.all(result.map((i) => deleteFile(i.image)));
   const del = await GalleryImage.deleteMany({ _id: { $in: ids } });
 
   new ApiResponse(200, "Images deleted successfully", { deletedCount: del.deletedCount }).send(res);
@@ -130,7 +130,7 @@ const replaceVideo = asyncHandler(async (req, res) => {
 
   if (req.file) {
     // Replacing an uploaded file: remove the old one.
-    if (video.videoFile) deleteFile(video.videoFile);
+    if (video.videoFile) await deleteFile(video.videoFile);
     video.videoFile = req.file.path;
     // If a file is uploaded, it supersedes any prior link.
     video.videoLink = "";
@@ -145,7 +145,7 @@ const deleteVideo = asyncHandler(async (req, res) => {
   const video = await GalleryVideo.findById(req.params.id);
   if (!video) throw new ApiError(404, "Video not found", "VIDEO_NOT_FOUND");
 
-  if (video.videoFile) deleteFile(video.videoFile);
+  if (video.videoFile) await deleteFile(video.videoFile);
   await video.deleteOne();
 
   new ApiResponse(200, "Video deleted successfully").send(res);
@@ -159,7 +159,7 @@ const bulkDeleteVideos = asyncHandler(async (req, res) => {
   }
 
   const result = await GalleryVideo.find({ _id: { $in: ids } });
-  result.forEach((v) => deleteFile(v.videoFile));
+  await Promise.all(result.map((v) => deleteFile(v.videoFile)));
   const del = await GalleryVideo.deleteMany({ _id: { $in: ids } });
 
   new ApiResponse(200, "Videos deleted successfully", { deletedCount: del.deletedCount }).send(res);

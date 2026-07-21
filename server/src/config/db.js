@@ -10,8 +10,7 @@ async function connectDB() {
   const uri = process.env.MONGO_URI;
 
   if (!uri) {
-    console.error("MONGO_URI is not defined. Check your .env file.");
-    process.exit(1);
+    throw new Error("MONGO_URI is not defined. Check your .env file.");
   }
 
   try {
@@ -19,8 +18,7 @@ async function connectDB() {
     isConnected = db.connections[0].readyState === 1;
     console.log(`MongoDB connected: ${mongoose.connection.host}`);
   } catch (error) {
-    console.error("MongoDB connection failed:", error.message);
-    process.exit(1);
+    throw new Error(`MongoDB connection failed: ${error.message}`);
   }
 }
 

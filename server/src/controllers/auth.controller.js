@@ -28,9 +28,16 @@ const register = asyncHandler(async (req, res) => {
 
   const token = signToken({ id: admin._id, role: admin.role });
 
+  res.cookie("jh_token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+
   new ApiResponse(201, "Admin registered successfully", {
     admin,
-    token,
+    token, // keep for backward compatibility during transition if needed
   }).send(res);
 });
 
@@ -55,6 +62,13 @@ const login = asyncHandler(async (req, res) => {
 
   const token = signToken({ id: admin._id, role: admin.role });
 
+  res.cookie("jh_token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+
   new ApiResponse(200, "Login successful", { admin, token }).send(res);
 });
 
@@ -64,8 +78,12 @@ const me = asyncHandler(async (req, res) => {
 });
 
 // POST /api/v1/auth/logout
-// Token is stateless; client simply discards it. Endpoint exists for API completeness.
 const logout = asyncHandler(async (req, res) => {
+  res.clearCookie("jh_token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  });
   new ApiResponse(200, "Logged out successfully").send(res);
 });
 

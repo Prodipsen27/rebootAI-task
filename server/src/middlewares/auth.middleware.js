@@ -6,12 +6,16 @@ const Admin = require("../models/Admin.model");
 // Must be mounted before any protected route.
 const authMiddleware = async (req, res, next) => {
   try {
-    const header = req.headers.authorization || "";
-    if (!header.startsWith("Bearer ")) {
-      throw new ApiError(401, "Authentication required", "NO_TOKEN");
+    let token = req.cookies && req.cookies.jh_token;
+
+    // Fallback to Authorization header if no cookie exists
+    if (!token) {
+      const header = req.headers.authorization || "";
+      if (header.startsWith("Bearer ")) {
+        token = header.split(" ")[1];
+      }
     }
 
-    const token = header.split(" ")[1];
     if (!token) throw new ApiError(401, "Authentication required", "NO_TOKEN");
 
     const decoded = verifyToken(token);

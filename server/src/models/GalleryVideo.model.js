@@ -3,9 +3,9 @@ const mongoose = require("mongoose");
 const galleryVideoSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    videoLink: { type: String, default: "" }, // external link
-    videoFile: { type: String, default: "" }, // uploaded file path
-    thumbnail: { type: String, default: "" }, // poster image
+    videoLink: { type: String, default: "" },
+    videoFile: { type: String, default: "" },
+    thumbnail: { type: String, default: "" },
     status: { type: Boolean, default: true },
   },
   { timestamps: true }
