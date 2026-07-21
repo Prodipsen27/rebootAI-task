@@ -5,10 +5,17 @@ const errorHandler = require("./middlewares/errorHandler.middleware");
 
 const connectDB = require("./config/db");
 
-// Connect to MongoDB
-connectDB();
-
 const app = express();
+
+// Ensure DB is connected before processing requests
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 // --- Core middleware ---
 const allowedOrigins = (process.env.CORS_ORIGIN || "")
