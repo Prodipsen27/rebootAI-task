@@ -3,6 +3,11 @@ const cors = require("cors");
 const morgan = require("morgan");
 const errorHandler = require("./middlewares/errorHandler.middleware");
 
+const connectDB = require("./config/db");
+
+// Connect to MongoDB
+connectDB();
+
 const app = express();
 
 // --- Core middleware ---
