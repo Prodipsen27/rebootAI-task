@@ -1,0 +1,6 @@
+{
+  "name": "Job Hunt Dashboard",
+  "description": "A beautifully responsive, pixel-perfect management dashboard for Sliders, Job Openings, and Media Galleries. Features interactive form fields, multi-select deletion, and fluid transitions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

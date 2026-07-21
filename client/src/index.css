@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;
+  
+  --color-primary-blue: #4565F4;
+  --color-dark-blue: #102E63;
+  --color-green-switch: #15C75A;
+  --color-delete-red: #F44336;
+  --color-border-gray: #DADADA;
+  --color-light-border: #E5E5E5;
+  --color-text-dark: #333333;
+  --color-text-muted: #666666;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #FFFFFF;
+  color: var(--color-text-dark);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom layout classes to match specifications exactly */
+.slider-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 1200px) {
+  .slider-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .slider-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .slider-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.slider-card {
+  width: 100%;
+  border: 1px solid #DADADA;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ffffff;
+  transition: all 0.2s ease-in-out;
+}
+
+.slider-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.slider-card img {
+  width: 100%;
+  height: 132px;
+  object-fit: cover;
+}
+
+.slider-content {
+  padding: 16px;
+}
+
+.action-bar {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
